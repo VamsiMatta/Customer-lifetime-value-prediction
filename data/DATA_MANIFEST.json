@@ -1,0 +1,69 @@
+{
+  "telco": {
+    "file": "telco.csv",
+    "rows": 7043,
+    "cols": 21,
+    "md5": "3b0bfab28a",
+    "shape_ok": true,
+    "provenance": "IBM Cognos sample data set (published by IBM for demos; IBM labels it sample data). Treat as a public benchmark.",
+    "churn_rate": 0.2654,
+    "rate_ok": true,
+    "verified": true
+  },
+  "bank": {
+    "file": "bank.csv",
+    "rows": 10000,
+    "cols": 14,
+    "md5": "7321aa9a1e",
+    "shape_ok": true,
+    "provenance": "Public 'Churn Modelling' file (Kaggle). Origin undocumented - treat as a public benchmark, not documented operational data.",
+    "churn_rate": 0.2037,
+    "rate_ok": true,
+    "md5_ok": true,
+    "verified": true
+  },
+  "orange_train": {
+    "file": "orange_train.csv",
+    "rows": 2666,
+    "cols": 20,
+    "md5": "72e2339733",
+    "shape_ok": true,
+    "provenance": "BigML/Orange telecom churn, 80% split (3,333 accounts in total). Origin undocumented.",
+    "churn_rate": 0.1455,
+    "rate_ok": true,
+    "verified": true
+  },
+  "orange_test": {
+    "file": "orange_test.csv",
+    "rows": 667,
+    "cols": 20,
+    "md5": "47cdd0fb92",
+    "shape_ok": true,
+    "provenance": "BigML/Orange telecom churn, 20% split.",
+    "churn_rate": 0.1424,
+    "rate_ok": true,
+    "verified": true
+  },
+  "cell2cell": {
+    "file": "cell2cell.csv",
+    "rows": 71047,
+    "cols": 77,
+    "md5": "2ed29483f3",
+    "shape_ok": true,
+    "provenance": "Duke University / Teradata Center for CRM Cell2Cell: anonymised records of a US wireless carrier. 40,000 OVERSAMPLED rows (50% churn) + 31,047 natural holdout rows (1.96% churn). Second mirror (jmoy409/The_Churn_Game) agrees on every customer and label.",
+    "churn_rate": 0.2901,
+    "rate_ok": true,
+    "md5_ok": true,
+    "verified": true
+  },
+  "retail": {
+    "file": "online_retail.csv",
+    "rows": 541909,
+    "cols": 8,
+    "md5": "5d295417e5",
+    "shape_ok": true,
+    "provenance": "UCI Online Retail: real transactions of a UK online gift retailer, 2010-12-01..2011-12-09 (541,909 rows, 4,372 identified customers). No churn label - derived from purchase behaviour.",
+    "md5_ok": true,
+    "verified": true
+  }
+}

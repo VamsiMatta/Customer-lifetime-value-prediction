@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+[project]
+name = "churn-research"
+version = "0.1.0"
+requires-python = ">=3.10"
+dependencies = ["numpy", "pandas>=2", "scikit-learn>=1.4", "scipy", "statsmodels", "xgboost", "lightgbm", "shap", "matplotlib",
+                "fastapi", "uvicorn", "pymongo", "apscheduler", "joblib", "pyyaml", "duckdb", "lifelines", "lifetimes", "optuna", "pyarrow"]
+[project.optional-dependencies]
+dev = ["pytest", "httpx"]
+[tool.setuptools.packages.find]
+where = ["src"]
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.setuptools.package-data]
+churn = ["ui/*.html"]

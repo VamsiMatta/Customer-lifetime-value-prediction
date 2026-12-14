@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+.git/
+.env
+data/store/
+artifacts/*.joblib
+artifacts/registry.json

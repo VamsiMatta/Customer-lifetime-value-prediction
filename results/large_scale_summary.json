@@ -1,0 +1,32 @@
+{
+  "n": 150000,
+  "timing": {
+    "classifier_fit_s": 1.0850117206573486,
+    "hazard_fit_s": 9.991820096969604,
+    "uplift_fit_s": 20.098953247070312,
+    "uplift_S_fit_s": 18.016119480133057,
+    "score_all_policies_s": 34.207627296447754,
+    "score_customers_per_s": 1753.994788356181
+  },
+  "clv_accuracy": {
+    "spearman_survival": 0.6979997557138694,
+    "spearman_proxy": 0.5939519281167321,
+    "mae_survival": 25.64141615846841,
+    "mean_pred_survival": 81.55692993648434,
+    "mean_true": 81.85986589660193,
+    "r2_proxy_linear": 0.4147374121172899,
+    "r2_survival_linear": 0.5421454607538337
+  },
+  "uplift": {
+    "auuc": {
+      "risk p": 1.521097672123337,
+      "survival-CLV x risk": 1.511069394651549,
+      "dCLV T-learner": 1.3872276285205445,
+      "dCLV S-learner": 1.6440238198457646,
+      "oracle": 3.0504332940365946
+    },
+    "spearman_T": 0.2753461987316107,
+    "spearman_S": 0.3745216272264733
+  },
+  "hazard_rows": 632870
+}

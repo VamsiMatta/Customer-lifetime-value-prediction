@@ -1,0 +1,41 @@
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: .
+    restart: unless-stopped
+    ports: ["8000:8000"]
+    environment: &env
+      MONGO_URI: mongodb://mongo:27017
+      MONGO_DB: churn
+      CHURN_ARTIFACTS: /app/artifacts
+      CHURN_STORE_DIR: /app/data/store
+      CHURN_INPUT_CSV: /app/data/raw/telco.csv
+      SLACK_WEBHOOK_URL: ${SLACK_WEBHOOK_URL:-}
+    volumes: ["./artifacts:/app/artifacts", "./data:/app/data"]
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+  scheduler:
+    build: .
+    restart: unless-stopped
+    command: python -m churn.scheduler
+    environment: *env
+    volumes: ["./artifacts:/app/artifacts", "./data:/app/data"]
+    depends_on:
+      mongo:
+        condition: service_healthy
+    profiles: ["scheduler"]
+
+volumes:
+  mongo_data:

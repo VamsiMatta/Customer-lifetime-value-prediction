@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Churn Studio – who to save, and what they're worth</title>
+<style>
+:root{--bg:#f4f5fb;--card:#fff;--ink:#1c1b3a;--muted:#6b6f8d;--line:#e6e8f3;--brand:#6d5efc;--brand2:#14b8a6;--ok:#16a34a;--okbg:#dcfce7;--warn:#d97706;--warnbg:#fef3c7;--bad:#dc2626;--badbg:#fee2e2;--chip:#eef0ff;--shadow:0 6px 24px rgba(60,50,140,.08)}
+@media (prefers-color-scheme:dark){:root{--bg:#12122a;--card:#1b1b3a;--ink:#ecebff;--muted:#a3a6c8;--line:#2c2c52;--okbg:#10361f;--warnbg:#3b2d0c;--badbg:#431616;--chip:#26265a;--shadow:0 6px 24px rgba(0,0,0,.35)}}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(120deg,#5b4bf5,#14b8a6);color:#fff;padding:28px 20px 70px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px}header .wrap{padding:0}
+h1{margin:0;font-size:26px;letter-spacing:-.3px}header p{margin:4px 0 0;opacity:.9}
+.pill{display:inline-block;font-size:12px;padding:3px 10px;border-radius:99px;background:rgba(255,255,255,.2);margin-right:6px;margin-top:10px}
+main{margin-top:-48px}.grid{display:grid;gap:16px}.kpis{grid-template-columns:repeat(4,1fr)}
+.two{grid-template-columns:1.5fr 1fr}.sim{grid-template-columns:1fr 1.15fr}.steps{grid-template-columns:repeat(4,1fr)}
+@media(max-width:900px){.kpis,.steps{grid-template-columns:1fr 1fr}.two,.sim{grid-template-columns:1fr}}
+.card{background:var(--card);border-radius:16px;padding:18px;box-shadow:var(--shadow);border:1px solid var(--line)}
+.kpi .l{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.6px}.kpi .v{font-size:28px;font-weight:700;margin-top:2px}.kpi .s{font-size:12px;color:var(--muted)}
+.kpi:nth-child(1){border-top:4px solid var(--brand)}.kpi:nth-child(2){border-top:4px solid var(--bad)}.kpi:nth-child(3){border-top:4px solid var(--ok)}.kpi:nth-child(4){border-top:4px solid var(--brand2)}
+h2{font-size:18px;margin:26px 0 10px}h3{margin:0 0 10px;font-size:15px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}th{text-align:left;color:var(--muted);font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.5px;padding:6px 8px}
+td{padding:9px 8px;border-top:1px solid var(--line);vertical-align:middle}tr.row{cursor:pointer}tr.row:hover{background:var(--chip)}
+.badge{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:99px;display:inline-block}.HIGH{background:var(--badbg);color:var(--bad)}.MEDIUM{background:var(--warnbg);color:var(--warn)}.LOW{background:var(--okbg);color:var(--ok)}
+.bar{height:8px;border-radius:9px;background:var(--line);overflow:hidden;min-width:70px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--brand2),var(--warn),var(--bad))}
+.chip{display:inline-block;background:var(--chip);border-radius:8px;padding:3px 8px;margin:2px 4px 2px 0;font-size:12px}
+label{display:block;font-size:12px;color:var(--muted);margin:10px 0 3px}input,select{width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+button{font:inherit;border:0;border-radius:10px;padding:9px 14px;cursor:pointer;font-weight:600}.go{background:linear-gradient(120deg,var(--brand),#8b5cf6);color:#fff;width:100%;margin-top:14px;padding:11px}.ghost{background:var(--chip);color:var(--ink);margin:0 6px 6px 0}
+details summary{cursor:pointer;color:var(--brand);font-size:13px;margin-top:10px}
+.big{font-size:34px;font-weight:800}.muted{color:var(--muted)}.res{display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:center}
+.step b{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--brand);color:#fff;margin-bottom:6px}
+.formula{background:var(--chip);border-radius:12px;padding:12px 14px;font-family:ui-monospace,Menlo,monospace;font-size:13px;margin-top:12px;overflow-x:auto}
+.empty{padding:22px;text-align:center;color:var(--muted)}svg text{fill:var(--muted);font-size:10px}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>Churn Studio</h1><p>Find the customers worth saving – and see what they are worth.</p>
+<span class="pill" id="p-model">model: …</span><span class="pill" id="p-clv">CLV: …</span><span class="pill" id="p-drift">drift: …</span></div></header>
+<main class="wrap">
+ <div class="grid kpis" id="kpis"></div>
+ <h2>1 · Today's priorities</h2>
+ <div class="grid two">
+  <div class="card"><h3>Customers to contact first <span class="muted" style="font-weight:400">(sorted by expected profit – click a row to load it below)</span></h3><div id="tbl"><div class="empty">Loading…</div></div></div>
+  <div class="grid" style="align-content:start">
+   <div class="card"><h3>Risk distribution</h3><div id="hist"></div><div class="muted" style="font-size:12px">Share of customers by predicted churn probability</div></div>
+   <div class="card"><h3>Why customers leave</h3><div id="why"></div></div>
+  </div>
+ </div>
+ <h2>2 · Customer management</h2>
+ <div class="grid two">
+  <div class="card"><h3 id="customer-form-title">Add a customer</h3><p class="muted" style="font-size:12px">Create, edit, search and remove customer records. Records stay on this computer.</p>
+   <div class="f2" id="customer-fields"></div>
+   <div style="display:flex;gap:8px;margin-top:12px"><button class="go" style="margin:0" onclick="saveCustomer()">Save customer</button><button class="ghost" onclick="resetCustomerForm()">Clear</button></div>
+   <div id="customer-msg" class="muted" style="font-size:12px;margin-top:8px"></div>
+  </div>
+  <div class="card"><div style="display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap"><h3 style="margin:0">Customer directory</h3><a href="/customers/export.csv" style="font-size:12px;color:var(--brand)">Export CSV</a></div>
+   <label for="customer-search">Search customers</label><input id="customer-search" placeholder="Search by ID or customer field" oninput="searchCustomers()">
+   <div id="customer-table" style="overflow:auto;margin-top:10px"><div class="empty">Loading customers…</div></div>
+  </div>
+ </div>
+ <h2>3 · Try a customer</h2>
+ <div class="grid sim">
+  <div class="card"><h3>Customer profile</h3>
+   <button class="ghost" onclick="preset('risky')">⚠ Risky example</button><button class="ghost" onclick="preset('loyal')">💚 Loyal example</button>
+   <div class="f2" id="keyf"></div><details><summary>More fields</summary><div class="f2" id="morf"></div></details>
+   <button class="go" onclick="run()">Predict churn risk &amp; lifetime value</button></div>
+  <div class="card" id="out"><div class="empty">Fill in a profile and press <b>Predict</b>.</div></div>
+ </div>
+ <h2>4 · How is customer lifetime value predicted?</h2>
+ <div class="card"><div class="grid steps">
+  <div class="step"><b>1</b><br><strong>Learn who leaves, and when</strong><div class="muted">A gradient-boosted model looks at every customer-month in history: "still active at the start of the month – did they leave during it?" Customers who haven't left yet are handled correctly (censoring).</div></div>
+  <div class="step"><b>2</b><br><strong>Chain monthly risks</strong><div class="muted">Monthly leave-chances become a survival curve S(k): the probability the customer is still here after k months.</div></div>
+  <div class="step"><b>3</b><br><strong>Add up expected margin</strong><div class="muted">Each month a customer is still active earns revenue × margin. Future months count a little less (discounting).</div></div>
+  <div class="step"><b>4</b><br><strong>Compare with the offer cost</strong><div class="muted">An offer is worth sending only if its probability-weighted benefit beats what it costs.</div></div></div>
+  <div class="formula">CLV = margin × Σ<sub>k=1..24</sub> S(k−1) × (1+r)<sup>−(k−1)</sup> &nbsp;&nbsp;|&nbsp;&nbsp; S(k) = Π<sub>j≤k</sub> (1 − h(j))</div>
+  <p class="muted" style="margin:10px 0 0;font-size:13px">Assumptions are shown next to every prediction (margin rate, 24-month horizon, 1 %/month discount). They are business inputs, not facts learned from data – change them in <code>SURVIVAL_SPECS</code>.</p></div>
+</main><div class="wrap muted" style="padding:24px 0;font-size:12px">Churn Studio · FastAPI + LightGBM/XGBoost + SHAP · decisions use calibrated probabilities and customer-specific profit thresholds.</div>
+<script>
+const $=s=>document.querySelector(s),money=v=>'$'+Math.round(v).toLocaleString(),pct=v=>Math.round(v*100)+'%';
+let SCHEMA=null;
+async function api(p,o){const r=await fetch(p,o);if(!r.ok)throw new Error((await r.json().catch(()=>({}))).detail||r.statusText);return r.json()}
+function kpi(l,v,s){return `<div class="card kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`}
+async function loadSummary(){
+ try{const s=await api('/summary');if(!s.run_id){$('#kpis').innerHTML=kpi('No scoring run yet','–','run: python -m churn.scheduler --once')+kpi('','','')+kpi('','','')+kpi('','','');$('#tbl').innerHTML='<div class="empty">Run the nightly job once to fill this page.</div>';return}
+  $('#kpis').innerHTML=kpi('Customers scored',s.n_scored.toLocaleString(),'run '+s.run_id)+kpi('Recommended to contact',s.n_targeted.toLocaleString(),s.targeted_pct.toFixed(1)+'% of base')+kpi('Expected profit',money(s.expected_profit_total),'if all offers are sent')+kpi('Avg. lifetime value',money(s.avg_clv),'24-month, '+(s.clv_method||'proxy'));
+  const d=s.drift||{};$('#p-drift').textContent='drift: '+(d.triggered?'⚠ detected (max PSI '+(+d.max_psi).toFixed(2)+')':'stable');$('#p-model').textContent='model '+(s.model_version||'');
+  const mx=Math.max(...s.risk_histogram,1);$('#hist').innerHTML='<svg viewBox="0 0 300 110" width="100%">'+s.risk_histogram.map((c,i)=>{const h=c/mx*80,col=i<3?'#16a34a':i<6?'#d97706':'#dc2626';return `<rect x="${i*30+3}" y="${88-h}" width="24" height="${h}" rx="4" fill="${col}"/><text x="${i*30+15}" y="102" text-anchor="middle">${i*10}%</text>`}).join('')+'</svg>';
+  const tw=Math.max(...s.top_drivers.map(x=>x[1]),1);$('#why').innerHTML=s.top_drivers.map(([f,c])=>`<div style="margin:6px 0"><div style="display:flex;justify-content:space-between;font-size:13px"><span>${f}</span><span class="muted">${c}</span></div><div class="bar"><i style="width:${c/tw*100}%"></i></div></div>`).join('')||'<div class="muted">–</div>';
+ }catch(e){$('#tbl').innerHTML='<div class="empty">'+e.message+'</div>'}
+ try{const t=await api('/targets?limit=12');$('#tbl').innerHTML=t.customers.length?`<table><tr><th>Customer</th><th>Risk</th><th>Value (CLV)</th><th>Exp. profit</th><th>Top reason → action</th></tr>`+t.customers.map((c,i)=>{const r=(c.reasons||[])[0];return `<tr class="row" onclick="loadId(${i})"><td>${c.customer_id}<br><span class="badge ${c.segment}">${c.segment}</span></td><td><b>${pct(c.p_cal)}</b><div class="bar"><i style="width:${c.p_cal*100}%"></i></div></td><td>${money(c.clv)}</td><td><b>${money(c.expected_value)}</b></td><td>${r?`<span class="chip">${r.feature} = ${r.value}</span><br><span class="muted" style="font-size:12px">${r.action}</span>`:'–'}</td></tr>`}).join('')+'</table>':'<div class="empty">No customers recommended yet.</div>';window.TARGETS=t.customers}catch(e){}
+}
+function field(f,box){const id='f_'+f.name;let inp=f.type==='select'?`<select id="${id}">${f.options.map(o=>`<option ${o===f.default?'selected':''}>${o}</option>`).join('')}</select>`:`<input id="${id}" type="number" step="${f.integer?1:0.01}" min="${f.min}" max="${f.max}" value="${f.default}">`;box.insertAdjacentHTML('beforeend',`<div><label for="${id}">${f.name}${f.name==='TotalCharges'?' <span class="muted">(auto = tenure × monthly)</span>':''}</label>${inp}</div>`);if(f.name==='TotalCharges')$('#'+id).addEventListener('input',e=>e.target.dataset.touched=1)}
+async function loadSchema(){try{SCHEMA=await api('/schema');const k=new Set(SCHEMA.key_fields);SCHEMA.fields.filter(f=>k.has(f.name)).forEach(f=>field(f,$('#keyf')));SCHEMA.fields.filter(f=>!k.has(f.name)).forEach(f=>field(f,$('#morf')));const m=await api('/model');$('#p-clv').textContent='CLV: '+m.clv.method;buildCustomerForm();loadCustomers()}catch(e){$('#keyf').innerHTML='<div class="empty" style="grid-column:1/3">'+e.message+' — run setup_windows.bat first.</div>'}}
+function setv(n,v){const e=$('#f_'+n);if(e)e.value=v}
+function preset(k){const P={risky:{tenure:2,MonthlyCharges:95,Contract:'Month-to-month',InternetService:'Fiber optic',TechSupport:'No',PaymentMethod:'Electronic check',SeniorCitizen:0,PaperlessBilling:'Yes'},loyal:{tenure:60,MonthlyCharges:55,Contract:'Two year',InternetService:'DSL',TechSupport:'Yes',PaymentMethod:'Credit card (automatic)',SeniorCitizen:0,PaperlessBilling:'No'}}[k];Object.entries(P).forEach(([n,v])=>setv(n,v));run()}
+function loadId(){preset('risky');document.querySelector('#out').scrollIntoView({behavior:'smooth'})}
+function gauge(p){const a=Math.PI*(1-p),x=60+50*Math.cos(a),y=65-50*Math.sin(a),col=p<.3?'#16a34a':p<.6?'#d97706':'#dc2626';return `<svg viewBox="0 0 120 80" width="150"><path d="M10 65A50 50 0 0 1 110 65" fill="none" stroke="var(--line)" stroke-width="11" stroke-linecap="round"/><path d="M10 65A50 50 0 0 1 ${x} ${y}" fill="none" stroke="${col}" stroke-width="11" stroke-linecap="round"/><text x="60" y="62" text-anchor="middle" style="font-size:22px;font-weight:800;fill:${col}">${pct(p)}</text></svg>`}
+function curve(c){const W=300,H=110,pts=c.map(d=>`${d.month/(c.length-1)*(W-30)+22},${H-18-d.survival*(H-30)}`).join(' ');return `<svg viewBox="0 0 ${W} ${H}" width="100%"><polyline points="22,${H-18} ${pts} ${W-8},${H-18}" fill="rgba(109,94,252,.15)" stroke="none"/><polyline points="${pts}" fill="none" stroke="#6d5efc" stroke-width="2.5"/><text x="2" y="14">100%</text><text x="6" y="${H-16}">0</text><text x="22" y="${H-4}">now</text><text x="${W-30}" y="${H-4}">+${c.length-1} mo</text></svg>`}
+function autoTotal(){const t=$('#f_tenure'),m=$('#f_MonthlyCharges'),T=$('#f_TotalCharges');if(t&&m&&T&&!T.dataset.touched)T.value=(+t.value*+m.value).toFixed(2)}
+async function run(){
+ if(!SCHEMA)return;autoTotal();const cust={};SCHEMA.fields.forEach(f=>{const e=$('#f_'+f.name);cust[f.name]=f.type==='number'?+e.value:e.value});
+ $('#out').innerHTML='<div class="empty">Scoring…</div>';
+ try{const p=await api('/predict',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({customer:cust})});let c=null;try{c=await api('/clv',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({customer:cust})})}catch(e){}
+  const seg=p.segment,msg=p.target?`<b>Send a retention offer.</b> Expected profit ${money(p.expected_value)}.`:`<b>Don't spend on an offer.</b> Risk is below this customer's break-even point (${pct(p.threshold)}).`;
+  $('#out').innerHTML=`<div class="res"><div>${gauge(p.p_cal)}<div style="text-align:center" class="muted">leaves within 12 mo</div></div><div><span class="badge ${seg}">${seg}</span><p style="margin:8px 0">${msg}</p><div class="muted" style="font-size:12.5px">Break-even threshold for this customer: ${pct(p.threshold)} · lifetime value ${money(p.clv)} (${p.clv_method})</div></div></div>`+
+  (p.reasons&&p.reasons.length?`<h3 style="margin-top:14px">Why, and what to do</h3>`+p.reasons.map(r=>`<div style="margin:6px 0"><span class="chip">${r.feature} = ${r.value}</span> → ${r.action}</div>`).join(''):'')+
+  (c?`<h3 style="margin-top:16px">How long will they stay? <span class="muted" style="font-weight:400">(survival curve)</span></h3>${curve(c.curve)}<div class="grid" style="grid-template-columns:1fr 1fr 1fr;margin-top:6px"><div><div class="muted" style="font-size:12px">24-month CLV</div><div class="big" style="color:var(--brand)">${money(c.clv)}</div></div><div><div class="muted" style="font-size:12px">Expected months left</div><div class="big">${c.expected_months_remaining.toFixed(1)}</div></div><div><div class="muted" style="font-size:12px">Margin / month</div><div class="big">${money(c.margin_per_month)}</div></div></div><div class="muted" style="font-size:12px;margin-top:6px">Assumes ${pct(c.assumptions.margin_rate)} margin, ${c.assumptions.horizon}-month horizon, ${pct(c.monthly_discount)}/month discount; conditional on ${c.assumptions.tenure_months} months already stayed.</div>`:'')
+ }catch(e){$('#out').innerHTML='<div class="empty">'+e.message+'</div>'}}
+
+let editingCustomer=null, customerCache=[];
+function buildCustomerForm(){const box=$('#customer-fields');box.innerHTML='';SCHEMA.fields.forEach(f=>{const id='cf_'+f.name;let el=f.type==='select'?`<select id="${id}">${f.options.map(o=>`<option value="${String(o).replaceAll('"','&quot;')}">${o}</option>`).join('')}</select>`:`<input id="${id}" type="number" step="${f.integer?1:0.01}" value="${f.default}" min="${f.min}" max="${f.max}">`;box.insertAdjacentHTML('beforeend',`<div><label for="${id}">${f.name}</label>${el}</div>`)});}
+function customerPayload(){const obj={};SCHEMA.fields.forEach(f=>{const el=$('#cf_'+f.name);obj[f.name]=f.type==='number'?Number(el.value):el.value});if(obj.TotalCharges!==undefined&&obj.tenure!==undefined&&obj.MonthlyCharges!==undefined&&(!Number.isFinite(obj.TotalCharges)||obj.TotalCharges===0))obj.TotalCharges=obj.tenure*obj.MonthlyCharges;return obj}
+function resetCustomerForm(){editingCustomer=null;$('#customer-form-title').textContent='Add a customer';$('#customer-msg').textContent='';if(SCHEMA)SCHEMA.fields.forEach(f=>{const el=$('#cf_'+f.name);el.value=f.default})}
+async function saveCustomer(){try{const payload=customerPayload();const path=editingCustomer?'/customers/'+encodeURIComponent(editingCustomer):'/customers';const method=editingCustomer?'PATCH':'POST';const r=await api(path,{method,headers:{'Content-Type':'application/json'},body:JSON.stringify({customer:payload})});$('#customer-msg').textContent=editingCustomer?'Customer updated successfully.':'Customer created: '+r.customer_id;resetCustomerForm();await loadCustomers()}catch(e){$('#customer-msg').textContent=e.message}}
+async function loadCustomers(q=''){try{const data=await api('/customers?q='+encodeURIComponent(q)+'&limit=500');customerCache=data.customers;renderCustomers()}catch(e){$('#customer-table').innerHTML='<div class="empty">'+e.message+'</div>'}}
+function searchCustomers(){clearTimeout(window.customerSearchTimer);window.customerSearchTimer=setTimeout(()=>loadCustomers($('#customer-search').value),250)}
+function renderCustomers(){const rows=customerCache;if(!rows.length){$('#customer-table').innerHTML='<div class="empty">No customer records yet. Add your first customer using the form.</div>';return}$('#customer-table').innerHTML=`<table><tr><th>Customer ID</th><th>Actions</th></tr>`+rows.map(r=>`<tr><td><b>${r.customer_id}</b><br><span class="muted" style="font-size:11px">Updated ${new Date(r.updated_at).toLocaleDateString()}</span></td><td><button class="ghost" onclick="editCustomer('${r.customer_id}')">Edit</button><button class="ghost" onclick="predictCustomer('${r.customer_id}')">Predict</button><button class="ghost" onclick="removeCustomer('${r.customer_id}')">Delete</button></td></tr>`).join('')+'</table>'}
+function editCustomer(id){const r=customerCache.find(x=>x.customer_id===id);if(!r)return;editingCustomer=id;$('#customer-form-title').textContent='Edit '+id;SCHEMA.fields.forEach(f=>{const el=$('#cf_'+f.name);if(el&&r[f.name]!==undefined)el.value=r[f.name]});$('#customer-msg').textContent='Editing '+id+' — save to apply changes.';$('#customer-form-title').scrollIntoView({behavior:'smooth',block:'center'})}
+async function removeCustomer(id){if(!confirm('Delete customer '+id+'? This cannot be undone.'))return;try{await api('/customers/'+encodeURIComponent(id),{method:'DELETE'});$('#customer-msg').textContent='Customer deleted.';await loadCustomers($('#customer-search').value)}catch(e){$('#customer-msg').textContent=e.message}}
+async function predictCustomer(id){try{const p=await api('/customers/'+encodeURIComponent(id)+'/predict',{method:'POST'});$('#out').innerHTML=`<h3>Saved customer: ${id}</h3><div class="big">${pct(p.p_cal)} churn risk</div><p>CLV: ${money(p.clv)} · Expected profit: ${money(p.expected_value)}</p><span class="badge ${p.segment}">${p.segment}</span><p>${p.target?'Recommended for retention outreach.':'No retention offer recommended at this threshold.'}</p>`;$('#out').scrollIntoView({behavior:'smooth'})}catch(e){$('#customer-msg').textContent=e.message}}
+
+loadSummary();loadSchema();
+</script>
+</body></html>

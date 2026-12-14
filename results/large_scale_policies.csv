@@ -1,0 +1,19 @@
+setting,policy,profit_per_customer,targeted_pct,pct_of_oracle
+in-distribution,P0_target_nobody,0.0,0.0,0.0
+in-distribution,P1_risk>=0.5 (classic),0.8914945735284633,16.386666666666667,20.651715058317244
+in-distribution,P2_Bayes+proxy CLV (v1),2.1184280914975755,56.85166666666667,49.0739647959797
+in-distribution,P3_Bayes+survival CLV,1.9759818494658952,73.33166666666666,45.77415872994487
+in-distribution,P4a_UPLIFT T-learner dCLV,1.7717832477957989,52.57666666666667,41.04384240249163
+in-distribution,P4b_UPLIFT S-learner dCLV,2.074523396736239,52.39333333333334,48.05690056153927
+in-distribution,R1_risk rank + DR cutoff,2.0441380020628617,52.721666666666664,47.35301460265401
+in-distribution,P4c_UPLIFT S-learner rank + DR cutoff (proposed),2.01375219453422,73.51333333333334,46.64911907986388
+in-distribution,P5_oracle (clairvoyant),4.316806478353109,33.45666666666667,100.0
+drifted cohort,P0_target_nobody,0.0,0.0,0.0
+drifted cohort,P1_risk>=0.5 (classic),1.9595812421452772,23.136000000000003,27.367849395802626
+drifted cohort,P2_Bayes+proxy CLV (v1),4.894518731999803,63.751999999999995,68.35769226677186
+drifted cohort,P3_Bayes+survival CLV,5.184789807034476,78.29,72.41166813398816
+drifted cohort,P4a_UPLIFT T-learner dCLV,4.3057841762810956,60.168,60.13532398293635
+drifted cohort,P4b_UPLIFT S-learner dCLV,4.734514731349713,61.434,66.12304881421278
+drifted cohort,R1_risk rank + DR cutoff,4.655505140934874,62.556,65.01958725579833
+drifted cohort,P4c_UPLIFT S-learner rank + DR cutoff (proposed),5.197206941331932,79.96,72.58508797189607
+drifted cohort,P5_oracle (clairvoyant),7.160157942281778,49.44,100.0
